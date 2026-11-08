@@ -401,7 +401,20 @@ document.addEventListener("keydown", e => { const nb = $("#next"); if (e.key ===
 setup();
 </script>
 <script>
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+// Registra la app sin conexión y avisa cuando se ha descargado una versión nueva.
+if ("serviceWorker" in navigator) {
+  const sw = navigator.serviceWorker, habia = !!sw.controller;
+  sw.addEventListener("controllerchange", () => {
+    if (!habia || document.getElementById("aviso-v")) return;
+    const a = document.createElement("div");
+    a.id = "aviso-v"; a.setAttribute("role", "status");
+    a.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--ink);border:2px solid var(--gold);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);width:max-content;max-width:calc(100vw - 32px)";
+    const t = document.createElement("span"); t.textContent = "Hay una versión nueva de la app.";
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = "Actualizar"; b.onclick = () => location.reload();
+    a.append(t, b); document.body.append(a);
+  });
+  sw.register("sw.js").then(r => document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+}
 </script>
 </body>
 </html>

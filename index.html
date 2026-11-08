@@ -183,6 +183,7 @@ footer a { color: var(--marian); }
 .card h2 { color: var(--marian); font-size: 28px; }
 .card p { margin: 0; color: var(--muted); }
 .card span { margin-top: 8px; align-self: flex-start; }
+.nuevo { font: 700 13px var(--body); background: var(--gold); color: var(--paper); border-radius: 999px; padding: 2px 10px; vertical-align: middle; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -201,11 +202,25 @@ footer a { color: var(--marian); }
   <div class="cards">
     <a class="card" href="provincias.html"><h2>Provincias</h2><p>Las 50 provincias, Ceuta y Melilla. Puedes estudiar toda España o una comunidad.</p><span class="btn">Jugar</span></a>
     <a class="card" href="comunidades.html"><h2>Comunidades</h2><p>Las 17 comunidades autónomas y las ciudades autónomas de Ceuta y Melilla.</p><span class="btn">Jugar</span></a>
+    <a class="card" href="fisica.html"><h2>Geografía física <em class="nuevo">Nuevo</em></h2><p>Las principales unidades del relieve peninsular, los grandes ríos y los mares que rodean España.</p><span class="btn">Jugar</span></a>
   </div>
   <p class="blessing" style="text-align:center">María Auxiliadora, ruega por nosotros.</p>
 </main>
 <script>
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+// Registra la app sin conexión y avisa cuando se ha descargado una versión nueva.
+if ("serviceWorker" in navigator) {
+  const sw = navigator.serviceWorker, habia = !!sw.controller;
+  sw.addEventListener("controllerchange", () => {
+    if (!habia || document.getElementById("aviso-v")) return;
+    const a = document.createElement("div");
+    a.id = "aviso-v"; a.setAttribute("role", "status");
+    a.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--ink);border:2px solid var(--gold);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);width:max-content;max-width:calc(100vw - 32px)";
+    const t = document.createElement("span"); t.textContent = "Hay una versión nueva de la app.";
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = "Actualizar"; b.onclick = () => location.reload();
+    a.append(t, b); document.body.append(a);
+  });
+  sw.register("sw.js").then(r => document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+}
 </script>
 </body>
 </html>
