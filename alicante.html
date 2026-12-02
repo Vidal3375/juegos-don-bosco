@@ -213,6 +213,8 @@ g.it:hover .riv.live, .rtap:focus-visible + .riv.live { stroke-width: 6; }
 .lbl-riv { fill: var(--marian); font-style: italic; }
 .hintring { fill: none; stroke: var(--gold); stroke-width: 3; stroke-dasharray: 6 4; pointer-events: none; }
 .lbl { font-size: 13px; fill: #1a2440; stroke: rgba(255,255,255,.85); stroke-width: 3.5px; }
+.lbl.study { font-size: 11px; font-weight: 700; stroke-width: 3px; }
+.leader { stroke: #1a2440; stroke-width: 1; opacity: .6; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); padding: 6px 8px 2px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend svg { width: 16px; height: 16px; }
@@ -330,6 +332,31 @@ for (const p of items.filter(q => q.t !== "rio")) {
   tap.setAttribute("tabindex", "0"); tap.setAttribute("role", "button"); tap.setAttribute("aria-label", "Lugar del mapa");
   tap.addEventListener("click", () => choose(p.id));
   tap.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(p.id); } });
+}
+// Vista de repaso: todos los nombres a la vez, colocados para que no se pisen (derecha, izquierda, arriba o abajo del símbolo)
+function labelAll() {
+  labels.innerHTML = "";
+  const boxes = [], hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const order = items.slice().sort((a, b) => (a.t === "pue") - (b.t === "pue"));
+  // los símbolos de los lugares también cuentan como ocupados, para que ningún nombre los tape
+  const syms = items.filter(q => q.t !== "rio").map(q => ({ x: q.x - 7, y: q.y - 7, w: 14, h: 14 }));
+  // los rótulos fijos del mapa (provincias vecinas y mar) también ocupan sitio
+  svg.querySelectorAll(".ctxlbl, .sealbl").forEach(e => { const b = e.getBBox(); boxes.push({ x: b.x, y: b.y, w: b.width, h: b.height }); });
+  for (const p of order) {
+    const w = p.n.length * 6.6 + 4, h = 13, off = p.t === "rel" ? 20 : 10;
+    const cand = [[p.x + off, p.y - 6, "start"], [p.x - off - w, p.y - 6, "end"], [p.x - w / 2, p.y - off - 14, "middle"], [p.x - w / 2, p.y + off, "middle"]];
+    for (const dy of [-14, 14, -26, 26]) cand.push([p.x + off, p.y - 6 + dy, "start"], [p.x - off - w, p.y - 6 + dy, "end"]);
+    const inside = ([x, y]) => x >= 2 && x + w <= GEO.vb[2] - 2 && y >= 2 && y + h <= GEO.vb[3] - 2;
+    const clashes = ([x, y]) => { const b = { x, y, w, h }; return boxes.filter(o => hit(b, o)).length + syms.filter(o => hit(b, o)).length; };
+    const ok = cand.filter(inside);
+    const pick = ok.find(c => !clashes(c)) || ok.reduce((m, c) => clashes(c) < clashes(m) ? c : m, ok[0]);
+    const [x, y, anchor] = pick; boxes.push({ x, y, w, h });
+    // si el nombre ha tenido que alejarse de su símbolo, una línea fina los une
+    if (Math.abs(y + 6 - p.y) > 10 && anchor !== "middle") mk("line", { x1: p.x, y1: p.y, x2: anchor === "start" ? x : x + w, y2: y + 7, class: "leader" }, labels);
+    const tx = anchor === "start" ? x : anchor === "end" ? x + w : x + w / 2;
+    const el = mk("text", { class: "lbl study" + (p.t === "rio" ? " lbl-riv" : ""), x: tx, y: y + 10, "text-anchor": anchor }, labels);
+    el.textContent = p.n;
+  }
 }
 function label(p) {
   const left = p.x > 760;
@@ -462,12 +489,12 @@ function finish() {
 function setup() {
   S = null;
   for (const k in marks) delete marks[k];
-  labels.innerHTML = ""; clearHints(); paintAll();
+  clearHints(); paintAll(); labelAll();
   const count = t => items.filter(p => p.t === t).length;
   $("#panel").className = "panel";
   $("#panel").innerHTML = `
     <h2>¿Empezamos?</h2>
-    <p class="small" style="font-size:15px">Consejo: empieza por un bloque y luego atrévete con todo. Si fallas, te doy una pista: el pueblo que tiene más cerca.</p>
+    <p class="small" style="font-size:15px">Primero repasa el mapa: tiene escritos todos los nombres. Cuando estés listo, elige un bloque y pulsa Empezar; los nombres se ocultarán. Si fallas, te doy una pista: el pueblo que tiene más cerca.</p>
     <label class="f" for="scope">Qué quieres estudiar
       <select id="scope">
         <option value="all">Todo (${items.length})</option>
