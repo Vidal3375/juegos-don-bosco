@@ -276,6 +276,23 @@ g.it:hover .riv.live, .rtap:focus-visible + .riv.live { stroke-width: 6; }
     <div class="bigscroll" id="bigscroll"></div>
   </div>
 
+  <section class="ign-links" aria-labelledby="ign-t">
+    <style>
+    .ign-links { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; }
+    .ign-links h2 { font-size: 22px; color: var(--marian); }
+    .ign-links ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .ign-links a { color: var(--marian); font-weight: 700; }
+    .ign-links li span { color: var(--muted); font-size: 14px; }
+    </style>
+    <h2 id="ign-t">Mapas del IGN para repasar</h2>
+    <ul>
+      <li><a href="https://www.ign.es/iberpix/visor/" target="_blank" rel="noopener">Iberpix, el visor de mapas del IGN</a> <span>busca la provincia de Alicante y explora sus pueblos, sierras y ríos con el mapa topográfico.</span></li>
+      <li><a href="https://centrodedescargas.cnig.es/CentroDescargasRWS/rest/descargarArchivo/IGN/12300518" target="_blank" rel="noopener">Mapa físico de España</a> <span>relieve, ríos, costas y mares.</span></li>
+      <li><a href="https://mapaalacarta.cnig.es/" target="_blank" rel="noopener">Mapa a la carta</a> <span>para crear e imprimir un mapa de la zona que elijas.</span></li>
+    </ul>
+    <p class="small">Mapas oficiales del Instituto Geográfico Nacional. Se abren o se descargan desde su web, así que necesitan conexión a internet.</p>
+  </section>
+
   <footer>
     Mapa base: relieve del Modelo Digital del Terreno y ríos de la red hidrográfica del <a href="https://www.ign.es/" target="_blank" rel="noopener">Instituto Geográfico Nacional</a> (CC BY 4.0, scne.es), coloreados y simplificados para el juego. Límite con las provincias vecinas: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (dominio público), aproximado. Situación de cada lugar: coordenadas de su artículo en <a href="https://es.wikipedia.org/" target="_blank" rel="noopener">Wikipedia en español</a>. En las sierras, los humedales y algunos parques naturales, el punto marca la coordenada de referencia del artículo, no toda su extensión. El dibujo de las montañas solo indica dónde está cada sierra; su forma real se ve en el relieve del mapa.
   </footer>

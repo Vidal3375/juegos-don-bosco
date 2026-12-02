@@ -205,6 +205,23 @@ footer a { color: var(--marian); }
     <section class="panel" id="panel" aria-live="polite"></section>
   </div>
 
+  <section class="ign-links" aria-labelledby="ign-t">
+    <style>
+    .ign-links { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; }
+    .ign-links h2 { font-size: 22px; color: var(--marian); }
+    .ign-links ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .ign-links a { color: var(--marian); font-weight: 700; }
+    .ign-links li span { color: var(--muted); font-size: 14px; }
+    </style>
+    <h2 id="ign-t">Mapas del IGN para repasar</h2>
+    <ul>
+      <li><a href="https://centrodedescargas.cnig.es/CentroDescargasRWS/rest/descargarArchivo/IGN/11728435" target="_blank" rel="noopener">Mapa político de España</a> <span>división política y principales poblaciones.</span></li>
+      <li><a href="https://centrodedescargas.cnig.es/CentroDescargasRWS/rest/descargarArchivo/IGN/9681460" target="_blank" rel="noopener">Mapa mudo político de España</a> <span>sin nombres, para practicar.</span></li>
+      <li><a href="https://centrodedescargas.cnig.es/CentroDescargasRWS/rest/descargarArchivo/IGN/9382554" target="_blank" rel="noopener">Mapa físico y político de España</a> <span>división política y grandes elementos físicos.</span></li>
+    </ul>
+    <p class="small">Mapas oficiales del Instituto Geográfico Nacional. Se abren o se descargan desde su web, así que necesitan conexión a internet.</p>
+  </section>
+
   <footer>
     Mapa: comunidades formadas uniendo las provincias del archivo <a href="https://github.com/codeforgermany/click_that_hood/blob/main/public/data/spain-provinces.geojson" target="_blank" rel="noopener">spain-provinces.geojson</a> del proyecto Click That 'Hood (licencia MIT), simplificadas para el juego. Las Islas Canarias aparecen desplazadas en un recuadro, como en muchos mapas escolares. Las ciudades autónomas de Ceuta y Melilla llevan un círculo para poder tocarlas.
   </footer>
