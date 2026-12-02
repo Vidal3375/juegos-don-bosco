@@ -1,6 +1,6 @@
 // Guarda todos los archivos la primera vez para poder jugar sin conexión.
 // Al cambiar algún archivo, sube el número de VERSION para que los iPad descarguen la nueva.
-const VERSION = "v6";
+const VERSION = "v7";
 const FILES = ["./", "index.html", "provincias.html", "comunidades.html", "fisica.html", "alicante.html", "manifest.webmanifest",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });

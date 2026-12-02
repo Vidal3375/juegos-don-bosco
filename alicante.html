@@ -215,6 +215,17 @@ g.it:hover .riv.live, .rtap:focus-visible + .riv.live { stroke-width: 6; }
 .lbl { font-size: 13px; fill: #1a2440; stroke: rgba(255,255,255,.85); stroke-width: 3.5px; }
 .lbl.study { font-size: 11px; font-weight: 700; stroke-width: 3px; }
 .leader { stroke: #1a2440; stroke-width: 1; opacity: .6; }
+.big { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; }
+.bigbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  background: var(--paper); border-bottom: 1px solid var(--line); }
+.bigbar .zoom { display: flex; gap: 8px; align-items: center; }
+.bigbar .zoom .btn { min-width: 48px; font-size: 22px; line-height: 1; padding: 8px 12px; }
+.bigbar .hint { font-size: 13px; color: var(--muted); }
+@media (max-width: 480px) { .bigbar .hint { display: none; } }
+.bigscroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; background: #d6e6f5; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.bigscroll svg { display: block; pointer-events: none; }
+.bigopen { margin: 6px 8px 4px; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); padding: 6px 8px 2px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend svg { width: 16px; height: 16px; }
@@ -252,8 +263,17 @@ g.it:hover .riv.live, .rtap:focus-visible + .riv.live { stroke-width: 6; }
         <span><svg viewBox="-9 -9 18 18"><path d="M0,-7L7,0L0,7L-7,0Z" class="pt"/></svg>Cabos y humedales</span>
         <span><svg viewBox="-9 -9 18 18"><rect x="-6" y="-6" width="12" height="12" rx="2" class="pt"/></svg>Islas</span>
       </div>
+      <button class="btn ghost bigopen" type="button" data-big>Ver mapa en grande</button>
     </div>
     <section class="panel" id="panel" aria-live="polite"></section>
+  </div>
+
+  <div class="big" id="big" hidden role="dialog" aria-modal="true" aria-label="Mapa en grande">
+    <div class="bigbar">
+      <div class="zoom"><button class="btn ghost" type="button" id="zout" aria-label="Alejar">−</button><button class="btn ghost" type="button" id="zin" aria-label="Acercar">+</button><span class="hint">Mueve el mapa con el dedo</span></div>
+      <button class="btn" type="button" id="bigclose">Cerrar</button>
+    </div>
+    <div class="bigscroll" id="bigscroll"></div>
   </div>
 
   <footer>
@@ -502,12 +522,39 @@ function setup() {
       </select>
     </label>
     <label class="check" for="showlbl"><input type="checkbox" id="showlbl" checked> Dejar escrito el nombre de los que ya han salido</label>
+    <button class="btn ghost" type="button" data-big>Ver mapa en grande para repasar</button>
     <button class="btn" id="go">Empezar</button>`;
   $("#go").onclick = () => {
     const v = $("#scope").value;
     start(v === "all" ? allIds.slice() : items.filter(p => p.t === v).map(p => p.id), { labels: $("#showlbl").checked });
   };
 }
+
+// ---------- Mapa en grande: copia del mapa actual (con los nombres que haya) que se puede ampliar y mover ----------
+let zoom = 1;
+function sizeBig() {
+  const sc = $("#bigscroll"), s = sc.querySelector("svg"); if (!s) return;
+  const cx = (sc.scrollLeft + sc.clientWidth / 2) / (s.clientWidth || 1), cy = (sc.scrollTop + sc.clientHeight / 2) / (s.clientHeight || 1);
+  const w = Math.round(sc.clientWidth * zoom);
+  s.setAttribute("width", w); s.setAttribute("height", Math.round(w * GEO.vb[3] / GEO.vb[2]));
+  sc.scrollLeft = cx * s.clientWidth - sc.clientWidth / 2; sc.scrollTop = cy * s.clientHeight - sc.clientHeight / 2;
+}
+function openBig() {
+  const sc = $("#bigscroll"); sc.innerHTML = "";
+  const c = svg.cloneNode(true); c.removeAttribute("id"); c.removeAttribute("role"); c.setAttribute("aria-hidden", "true");
+  c.querySelectorAll("[tabindex]").forEach(e => e.removeAttribute("tabindex"));
+  sc.append(c);
+  $("#big").hidden = false; document.body.style.overflow = "hidden";
+  zoom = window.innerWidth < 700 ? 2.4 : 1.4; sizeBig();
+  sc.scrollLeft = (c.clientWidth - sc.clientWidth) / 2; sc.scrollTop = (c.clientHeight - sc.clientHeight) / 3;
+  $("#bigclose").focus();
+}
+function closeBig() { $("#big").hidden = true; $("#bigscroll").innerHTML = ""; document.body.style.overflow = ""; }
+document.addEventListener("click", e => { if (e.target.closest("[data-big]")) openBig(); });
+$("#bigclose").onclick = closeBig;
+$("#zin").onclick = () => { zoom = Math.min(5, zoom * 1.4); sizeBig(); };
+$("#zout").onclick = () => { zoom = Math.max(1, zoom / 1.4); sizeBig(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#big").hidden) closeBig(); });
 
 document.addEventListener("keydown", e => { const nb = $("#next"); if (e.key === "Enter" && S && nb && !nb.hidden && document.activeElement !== nb) next(); });
 
